@@ -12,5 +12,15 @@ resource "azurerm_netapp_pool" "netapp_pools" {
   encryption_type         = each.value.encryption_type
   qos_type                = each.value.qos_type
   tags                    = each.value.tags
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
