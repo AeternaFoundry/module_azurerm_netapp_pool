@@ -83,6 +83,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.netapp_pools : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.netapp_pools : (
         can(regex("^[-_\\da-zA-Z]{3,64}$", v.account_name))
       )
     ])
@@ -94,7 +102,7 @@ EOT
         contains(["Premium", "Standard", "Ultra", "Flexible"], v.service_level)
       )
     ])
-    error_message = "must be one of: Premium, Standard, Ultra, Flexible"
+    error_message = "must be one of: \"Premium\", \"Standard\", \"Ultra\", \"Flexible\""
   }
   validation {
     condition = alltrue([
@@ -110,7 +118,7 @@ EOT
         v.qos_type == null || (contains(["Auto", "Manual"], v.qos_type))
       )
     ])
-    error_message = "must be one of: Auto, Manual"
+    error_message = "must be one of: \"Auto\", \"Manual\""
   }
   validation {
     condition = alltrue([
@@ -118,7 +126,7 @@ EOT
         v.encryption_type == null || (contains(["Double", "Single"], v.encryption_type))
       )
     ])
-    error_message = "must be one of: Double, Single"
+    error_message = "must be one of: \"Double\", \"Single\""
   }
   validation {
     condition = alltrue([
@@ -136,6 +144,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
